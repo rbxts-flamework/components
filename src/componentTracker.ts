@@ -72,6 +72,20 @@ export class ComponentTracker {
 			let addedConnection: RBXScriptConnection | undefined;
 			let removingConnection: RBXScriptConnection | undefined;
 
+			const checkAncestry = () => {
+				const isDescendantOfGame = instance.IsDescendantOf(game);
+					
+				if (isDescendantOfGame) {
+					tracker.unmetCriteria.delete("ancestry");
+				} else {
+					tracker.unmetCriteria.add("ancestry");
+				}
+				this.updateListeners(instance, tracker);
+			};
+	
+			const ancestryConnection = instance.AncestryChanged.Connect(checkAncestry);
+			tracker.cleanup.add(() => ancestryConnection.Disconnect());
+
 			const connectAdded = () => {
 				if (removingConnection) {
 					removingConnection.Disconnect();
